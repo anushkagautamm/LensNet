@@ -1,0 +1,44 @@
+{
+  "protocol_sha256": "3a16468396a1235d67ed3d4c7c1b67e7cf3fafa3c1cc7c39a526a4370e4397d0",
+  "rule": "docs/S1_PROTOCOL.md \u00a74",
+  "partitions_read_before_selection": [
+    "train",
+    "val_select"
+  ],
+  "access_record": [
+    {
+      "utc": "2026-11-13T15:41:04+00:00",
+      "partition": "train",
+      "kind": "features",
+      "dataset": "cicids2017_v1"
+    },
+    {
+      "utc": "2026-11-13T15:41:04+00:00",
+      "partition": "val_select",
+      "kind": "features",
+      "dataset": "cicids2017_v1"
+    }
+  ],
+  "inputs": {
+    "F69": {
+      "gates_pass": true,
+      "mean_f1": 0.9580232337357207,
+      "attack_recall": 0.9979915267534913,
+      "benign_fpr": 0.000367109559661744
+    },
+    "F68": {
+      "gates_pass": true,
+      "mean_f1": 0.9457810433564253,
+      "attack_recall": 0.9959202887180292,
+      "benign_fpr": 0.0008308268981818416
+    },
+    "F65": {
+      "gates_pass": true,
+      "mean_f1": 0.6295115364101069,
+      "attack_recall": 0.9935666091322768,
+      "benign_fpr": 0.1070671810494181
+    }
+  },
+  "winner": "F69",
+  "rationale": "Gates passed: ['F65', 'F68', 'F69']. Best 3-seed mean val_select macro-F1 0.9580; within 0.005: ['F69']. Tie-break order (fewer shortcut features, then attack recall, then benign FPR) -> F69."
+}

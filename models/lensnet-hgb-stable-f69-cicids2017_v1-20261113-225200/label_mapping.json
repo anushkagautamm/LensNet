@@ -1,0 +1,33 @@
+{
+  "class_order": [
+    "Benign",
+    "DoS",
+    "DDoS",
+    "PortScan",
+    "BruteForce",
+    "WebAttack",
+    "Bot"
+  ],
+  "benign_class": "Benign",
+  "raw_to_class": {
+    "BENIGN": "Benign",
+    "DoS Hulk": "DoS",
+    "DoS GoldenEye": "DoS",
+    "DoS slowloris": "DoS",
+    "DoS Slowhttptest": "DoS",
+    "DDoS": "DDoS",
+    "PortScan": "PortScan",
+    "FTP-Patator": "BruteForce",
+    "SSH-Patator": "BruteForce",
+    "Web Attack - Brute Force": "WebAttack",
+    "Web Attack - XSS": "WebAttack",
+    "Web Attack - Sql Injection": "WebAttack",
+    "Bot": "Bot",
+    "Infiltration": null,
+    "Heartbleed": null
+  },
+  "excluded_raw_labels": [
+    "Infiltration",
+    "Heartbleed"
+  ]
+}

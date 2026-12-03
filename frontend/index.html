@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LensNet Monitor</title>
+<link rel="stylesheet" href="/monitor.css">
+</head>
+<body>
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand"><span class="logo">◈</span> LensNet<small>Explainable NIDS</small></div>
+    <nav>
+      <a class="nav on" href="/">Monitor<small>live capture and replay</small></a>
+      <a class="nav" href="/advanced.html">Advanced view<small>all-source totals, model details</small></a>
+    </nav>
+    <div class="side-block">
+      <div class="side-label">Server <span class="i" data-tip-key="server"></span></div>
+      <span id="conn" class="tag">connecting…</span>
+    </div>
+    <div class="side-block">
+      <div class="side-label">Model <span class="i" data-tip-key="s69"></span></div>
+      <div id="modelName" class="mono small">—</div>
+    </div>
+    <div class="side-block">
+      <div class="side-label">Data source <span class="i" data-tip-key="source"></span></div>
+      <span id="srcTag" class="tag">none</span>
+    </div>
+    <div class="side-block">
+      <div class="side-label">Live AI classification</div>
+      <div id="aiState" class="small">—</div>
+    </div>
+    <div class="side-foot">Runs on 127.0.0.1 only. Packet headers only; no payload is kept.</div>
+  </aside>
+
+  <main>
+    <!-- Live monitoring status + controls -->
+    <section class="topbar">
+      <div class="viewswitch" role="tablist" aria-label="Data source">
+        <button id="viewLive" class="vs on" role="tab" aria-selected="true">Live capture</button>
+        <button id="viewReplay" class="vs" role="tab" aria-selected="false">Replay <small>recorded dataset or PCAP</small></button>
+        <span id="viewSource" class="srcbadge live">LIVE CAPTURE</span>
+      </div>
+      <div id="banner" class="banner idle">
+        <div id="bannerTitle" class="banner-title">Monitoring is off</div>
+        <div id="bannerText">Press Start Monitoring to watch this computer's network traffic.</div>
+      </div>
+      <div class="controls" id="liveControls">
+        <button id="startBtn" class="btn start">▶ Start Monitoring</button>
+        <button id="stopBtn" class="btn stop" disabled>■ Stop Monitoring</button>
+        <label>Network adapter <select id="iface"></select></label>
+        <label class="inline"><input type="checkbox" id="recordPcap"> Save packet headers (payload zeroed)</label>
+      </div>
+      <div class="controls" id="replayControls" hidden>
+        <button id="replayStartBtn" class="btn start">▶ Start replay</button>
+        <button id="replayStopBtn" class="btn stop" disabled>■ Stop replay</button>
+        <label>Replay source <span class="i" data-tip-key="replay_source"></span><select id="replaySource"></select></label>
+        <label>Start at <select id="replayStart"></select></label>
+        <label>Flows per second <input id="replayRate" class="num-in" type="number" min="0" max="5000" value="200" title="0 = as fast as possible"></label>
+        <label>Maximum flows <input id="replayLimit" class="num-in" type="number" min="0" value="3000" title="0 = the whole source"></label>
+      </div>
+      <div class="controls">
+        <button id="clearBtn" class="btn plain" title="Empty this view's tables (only when nothing is running). Live and replay results are cleared separately.">Clear results</button>
+        <span id="replayInfo" class="note" hidden></span>
+      </div>
+      <div id="rights" class="note"></div>
+    </section>
+
+    <!-- Pipeline stages -->
+    <section class="pipeline">
+      <div class="stage" id="p1"><b><span class="st-title">Live capture</span> <span class="i" data-tip-key="live_capture"></span></b><span id="p1v">off</span></div>
+      <div class="stage" id="p2"><b><span class="st-title">Packet capture</span> <span class="i" data-tip-key="packet_capture"></span></b><span id="p2v">0 packets</span></div>
+      <div class="stage" id="p3"><b><span class="st-title">Flow extraction</span> <span class="i" data-tip-key="flow_extraction"></span></b><span id="p3v">0 flows</span></div>
+      <div class="stage" id="p4"><b><span class="st-title">Classification</span> <span class="i" data-tip-key="classification"></span></b><span id="p4v">0 classified</span></div>
+      <div class="stage" id="p5"><b><span class="st-title">Alert generation</span> <span class="i" data-tip-key="alert_generation"></span></b><span id="p5v">0 alerts</span></div>
+    </section>
+
+    <!-- Key metrics -->
+    <section class="metrics">
+      <div class="metric"><div class="ml">Packets captured <span class="i" data-tip-key="m_packets"></span></div><div class="mv" id="c_packets">0</div></div>
+      <div class="metric"><div class="ml">Active flows <span class="i" data-tip-key="m_active"></span></div><div class="mv" id="c_active">0</div></div>
+      <div class="metric"><div class="ml">Completed flows <span class="i" data-tip-key="m_done"></span></div><div class="mv" id="c_done">0</div></div>
+      <div class="metric"><div class="ml">AI classified <span class="i" data-tip-key="m_classified"></span></div><div class="mv" id="c_classified">0</div></div>
+      <div class="metric attack"><div class="ml">Attack alerts (predicted) <span class="i" data-tip-key="m_alerts"></span></div><div class="mv" id="c_alerts">0</div></div>
+      <div class="metric"><div class="ml">Monitoring duration <span class="i" data-tip-key="m_time"></span></div><div class="mv" id="c_time">0:00</div></div>
+      <div class="metric"><div class="ml">Processing delay <span class="i" data-tip-key="latency"></span></div><div class="mv sm" id="c_latency">—</div></div>
+      <div class="metric"><div class="ml">Skipped: AI behind <span class="i" data-tip-key="backlog"></span></div><div class="mv" id="c_backlog">0</div></div>
+      <div class="metric"><div class="ml">Early-end splits <span class="i" data-tip-key="splits"></span></div><div class="mv" id="c_splits">0</div></div>
+      <div class="metric"><div class="ml">Last packet received <span class="i" data-tip-key="m_last"></span></div><div class="mv sm" id="c_last">none yet</div></div>
+    </section>
+    <p class="note" id="aiNote"></p>
+
+    <div class="work">
+      <!-- All network flows -->
+      <section class="panel flows">
+        <div class="panel-head">
+          <h2>All Network Flows <span class="i" data-tip-key="flow"></span> <small id="flowCount"></small></h2>
+          <input id="search" type="search" placeholder="Search IP, port, protocol, flow ID, lab label…" aria-label="Search flows">
+        </div>
+        <div class="filters" id="filters">
+          <button data-f="all" class="chip on">All</button>
+          <button data-f="benign" class="chip">BENIGN</button>
+          <button data-f="attack" class="chip">Attacks</button>
+          <button data-f="unknown" class="chip">Rejected: outside training range</button>
+          <button data-f="noclass" class="chip">Insufficient data / Rejected / Not evaluated</button>
+          <span class="sep"></span>
+          <button data-f="active" class="chip">Active</button>
+          <button data-f="completed" class="chip">Completed</button>
+        </div>
+        <div class="tablewrap">
+          <table id="flowTable">
+            <thead><tr>
+              <th data-sort="flow_id">Flow <span class="i" data-tip-key="flow_id"></span></th>
+              <th data-sort="flow_start_us">Started</th>
+              <th data-sort="src">Source IP <span class="i" data-tip-key="src_ip"></span></th>
+              <th data-sort="sport">Src port <span class="i" data-tip-key="src_port"></span></th>
+              <th data-sort="dst">Destination IP <span class="i" data-tip-key="dst_ip"></span></th>
+              <th data-sort="dport">Dst port <span class="i" data-tip-key="dst_port"></span></th>
+              <th data-sort="proto">Protocol <span class="i" data-tip-key="protocol"></span></th>
+              <th data-sort="packets">Packets</th>
+              <th data-sort="duration">Duration <span class="i" data-tip-key="duration"></span></th>
+              <th data-sort="status">Status <span class="i" data-tip-key="status"></span></th>
+              <th data-sort="eligibility">Model eligibility <span class="i" data-tip-key="eligibility"></span></th>
+              <th data-sort="label">AI prediction <span class="i" data-tip-key="prediction"></span></th>
+              <th data-sort="confidence">Confidence <span class="i" data-tip-key="confidence"></span></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note small" id="tableNote"></p>
+      </section>
+
+      <!-- Attack alerts -->
+      <section class="panel alerts">
+        <h2>Attack Alerts <small>(model predictions)</small> <span class="i" data-tip-key="alerts"></span> <small id="alertCount"></small></h2>
+        <div id="alertList" class="alert-list"></div>
+      </section>
+    </div>
+
+    <details class="panel legend">
+      <summary>Classification legend</summary>
+      <div class="legend-grid">
+        <span class="badge benign">BENIGN</span><span>AI Classified: S69 predicts normal traffic. A prediction, not a guarantee of safety. <span class="i" data-tip-key="benign"></span></span>
+        <span class="badge attack">DoS / PortScan …</span><span>AI Classified: S69 predicts a known attack class and an alert is raised. A prediction to investigate, not proof of malicious activity. <span class="i" data-tip-key="attack"></span></span>
+        <span class="badge unknown">OUTSIDE TRAINING RANGE</span><span>Rejected: some measurement is outside S69's training range, so no prediction is made. A range check, not detection of a new attack. <span class="i" data-tip-key="unknown"></span></span>
+        <span class="badge muted">INSUFFICIENT DATA</span><span>Only one packet: kept and shown, but not sent to S69. FRAGMENT = a lone packet just after a connection closed. <span class="i" data-tip-key="incomplete"></span></span>
+        <span class="badge muted">REJECTED: NOT SUPPORTED</span><span>Outside S69's input scope (e.g. IPv6); REJECTED: INVALID VALUES = an impossible measurement. <span class="i" data-tip-key="incompatible"></span></span>
+        <span class="badge muted">NOT EVALUATED (AI off)</span><span>Compatible, but live AI classification is switched off on this server. <span class="i" data-tip-key="monitored"></span></span>
+        <span class="badge pending">PENDING</span><span>Not Evaluated yet: flow still open or waiting to be processed. <span class="i" data-tip-key="pending"></span></span>
+        <span class="badge muted">ENDED AT STOP</span><span>Flows still open when monitoring stops are ended then and processed like any other (shown as "monitoring stopped"). <span class="i" data-tip-key="status"></span></span>
+      </div>
+    </details>
+  </main>
+</div>
+
+<!-- Investigation panel -->
+<aside id="drawer" class="drawer" hidden aria-label="Flow investigation">
+  <div class="drawer-head">
+    <div><div class="eyebrow">Flow investigation</div><h2 id="dTitle">Flow</h2></div>
+    <button id="dClose" class="btn plain" aria-label="Close">✕</button>
+  </div>
+  <div id="dBody" class="drawer-body"></div>
+</aside>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script src="/labels.js"></script>
+<script src="/monitor.js"></script>
+</body>
+</html>

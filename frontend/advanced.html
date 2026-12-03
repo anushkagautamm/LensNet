@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LensNet SOC</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">LensNet <span>advanced view</span> <a href="/" style="font-size:13px;margin-left:12px">← back to simple monitor</a></div>
+  <div class="badges">
+    <span class="badge" id="model">model: loading…</span>
+    <span class="badge muted" title="unknown/uncertain need the S2 bundle, which is not activated">S69 only · S2 tiers not activated</span>
+    <span class="badge" id="conn">connecting…</span>
+  </div>
+</header>
+
+<main>
+  <section class="panel live">
+    <h2>Live capture <span class="badge" id="adminBadge">checking rights…</span></h2>
+    <div class="controls">
+      <label>Method
+        <select id="liveMethod"></select>
+      </label>
+      <label>Interface
+        <select id="liveIface"></select>
+      </label>
+      <label class="check" title="Off: flows are captured, extracted and schema-checked, but not scored">
+        <input id="liveClassify" type="checkbox"> Classify compatible flows with S69 (experimental)
+      </label>
+      <button id="liveStart" class="primary">Start live capture</button>
+      <button id="liveStop">Stop capture</button>
+    </div>
+    <div class="livestats">
+      <div><span id="l_state">idle</span><small>capture</small></div>
+      <div><span id="l_packets">0</span><small>packets</small></div>
+      <div><span id="l_decoded">0</span><small>TCP/UDP packets</small></div>
+      <div><span id="l_bytes">0</span><small>bytes</small></div>
+      <div><span id="l_pps">0</span><small>packets/s</small></div>
+      <div><span id="l_active">0</span><small>open flows</small></div>
+      <div><span id="l_flows">0</span><small>flows completed</small></div>
+      <div><span id="l_first">—</span><small>first packet</small></div>
+      <div><span id="l_last">—</span><small>last packet</small></div>
+    </div>
+    <div id="liveStatus" class="status"></div>
+    <div id="liveInfo" class="hint"></div>
+  </section>
+
+  <section class="panel replay">
+    <h2>Traffic replay</h2>
+    <div class="controls">
+      <label>Source
+        <select id="source"></select>
+      </label>
+      <label>Start at
+        <select id="startAt" title="Same real flows in capture order; only the starting point changes"></select>
+      </label>
+      <label>Rate (flows/s)
+        <input id="rate" type="number" min="0" max="5000" value="200" title="0 = as fast as possible">
+      </label>
+      <label>Max flows
+        <input id="limit" type="number" min="0" value="3000" title="0 = whole source">
+      </label>
+      <button id="start" class="primary">Start replay</button>
+      <button id="stop">Stop</button>
+      <button id="clear" class="ghost">Clear dashboard</button>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="replayStatus" class="status">idle</div>
+    <div id="sourceInfo" class="hint"></div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="v" id="k_flows">0</div><div class="l">Flows processed</div></div>
+    <div class="kpi benign"><div class="v" id="k_benign">0</div><div class="l">Benign</div></div>
+    <div class="kpi attack"><div class="v" id="k_attack">0</div><div class="l">Known attack (alerts)</div></div>
+    <div class="kpi invalid"><div class="v" id="k_invalid">0</div><div class="l">Invalid (not scored)</div></div>
+    <div class="kpi monitored"><div class="v" id="k_monitored">0</div><div class="l">Monitored<br><small>live, not scored</small></div></div>
+    <div class="kpi incompatible"><div class="v" id="k_incompatible">0</div><div class="l">Incompatible<br><small>failed schema gate</small></div></div>
+    <div class="kpi na"><div class="v">n/a</div><div class="l">Unknown / uncertain<br><small>needs S2 bundle</small></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>Traffic (flows per second, last 90 s)</h2>
+      <canvas id="timeline" height="160"></canvas>
+      <div class="legend"><span class="sw benign"></span>benign <span class="sw attack"></span>known attack <span class="sw invalid"></span>invalid <span class="sw monitored"></span>monitored <span class="sw incompatible"></span>incompatible</div>
+    </div>
+    <div class="panel">
+      <h2>S69 predicted classes</h2>
+      <div id="classes" class="bars"></div>
+      <div id="agreement" class="hint"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>Alerts <small>(known_attack only)</small></h2>
+      <div class="tablewrap"><table id="alerts"><thead><tr>
+        <th>#</th><th>Time</th><th>Predicted</th><th>Conf.</th><th>Flow</th><th>Lab label</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="panel">
+      <h2>Recent activity</h2>
+      <div class="tablewrap"><table id="events"><thead><tr>
+        <th>ID</th><th>Outcome</th><th>Predicted</th><th>Conf.</th><th>Flow</th><th>Lab label</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="detailPanel" hidden>
+    <h2>Flow detail <button id="closeDetail" class="ghost small">close</button></h2>
+    <div id="detail"></div>
+  </section>
+
+  <section class="panel notes">
+    <h2>About this data</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

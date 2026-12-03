@@ -1,0 +1,34 @@
+{
+  "model_version": "lensnet-hgb-stable-f69-cicids2017_v1-20261113-225200",
+  "trained_utc": "2026-11-13T17:22:00+00:00",
+  "dataset": {
+    "version": "cicids2017_v1",
+    "val_halves": {
+      "name": "val_halves_v1",
+      "rule": "within each (source_file, raw_label) group of val, ordered by source_row: first floor(n/2) rows -> val_select, rest -> val_calibrate",
+      "source_sha256": {
+        "val.npz": "4c99b8fe18824f5530e58443b1788495227adc840070d27a91540f85aeb9d6c9",
+        "val_rows.csv": "d428ae02e2fa5a5061d7e86246885063b747f836b3a37ad6cf596243a7928fc9"
+      },
+      "rows": {
+        "val": 374272,
+        "val_select": 187132,
+        "val_calibrate": 187140
+      },
+      "created_utc": "2026-11-13T15:39:55+00:00",
+      "sha256": "d1a87f40c7860a0b51ef3a9ddd64e052a6c77def143ddb31a148e5bb10163c94"
+    }
+  },
+  "trained_on": "train partition only",
+  "protocol": "docs/S1_PROTOCOL.md",
+  "protocol_sha256": "3a16468396a1235d67ed3d4c7c1b67e7cf3fafa3c1cc7c39a526a4370e4397d0",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "scikit_learn": "1.6.1",
+    "pandas": "2.2.3",
+    "joblib": "1.4.2"
+  }
+}

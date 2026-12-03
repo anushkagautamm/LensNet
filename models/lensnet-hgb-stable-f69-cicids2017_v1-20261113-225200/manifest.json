@@ -1,0 +1,35 @@
+{
+  "artifact_format_version": 1,
+  "model_version": "lensnet-hgb-stable-f69-cicids2017_v1-20261113-225200",
+  "created_utc": "2026-11-13T17:22:00+00:00",
+  "files": {
+    "model.joblib": {
+      "sha256": "c86970ef6a7575019e600d6059c189fbbc274acc5125f41af397adbf6ab78226",
+      "bytes": 1256839
+    },
+    "preprocessor.json": {
+      "sha256": "9629b4e4e0a05b44514cb3e4e6f81f9aec1cdf03a032a03ed71329793bf4d364",
+      "bytes": 6525
+    },
+    "label_mapping.json": {
+      "sha256": "ce4bd5cd8ea31c284514acdcca9f3e66081cf559cc874ac80a23475eb058d2f8",
+      "bytes": 722
+    },
+    "model_config.json": {
+      "sha256": "497a9740dc0e78c7e5aa314b98e01c4aa867a73de5a32b4f59a63323b51fe88e",
+      "bytes": 2101
+    },
+    "metrics.json": {
+      "sha256": "f3ba71ef9cb328286981f84e60b5ac236c83a9e042516d5941ed581d27810156",
+      "bytes": 16590
+    },
+    "training_metadata.json": {
+      "sha256": "104d2d50dc78008b55e3e5aa9cf55f9cdbd89ad8301d8493b6b04037c9e25d82",
+      "bytes": 1249
+    },
+    "selection_log.json": {
+      "sha256": "77e66eb9e4c630f4abdc6c35eaec33c968165275979f852443c0068c1f07fc26",
+      "bytes": 1311
+    }
+  }
+}

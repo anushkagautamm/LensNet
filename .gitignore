@@ -1,0 +1,56 @@
+# Python environments and caches
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE and assistant settings
+.vscode/
+.idea/
+.claude/
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+secrets/
+
+# Datasets, captures and generated data (large; may contain network metadata)
+data/
+*.pcap
+*.pcapng
+*.cap
+*.etl
+
+# Databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Model binaries: only the active model is published
+models/**/*.joblib
+models/**/*.npz
+!models/lensnet-hgb-stable-f69-cicids2017_v1-20261113-225200/model.joblib
+*.pkl
+*.pickle
+
+# Logs
+*.log
+*.jsonl
+
+# Personal material and local backups
+_personal/
+presentation/
+_backups/
+*.bak
+*.bak-*
